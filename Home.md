@@ -4,6 +4,7 @@
 
 ## 使用 SandAdmin
 
+- [版本变更记录](https://github.com/supdger/sandadmin/wiki/changelog)
 - [本地运行与首次安装](https://github.com/supdger/sandadmin/wiki/getting-started)
 - [架构与插件边界](https://github.com/supdger/sandadmin/wiki/architecture)
 - [SaiPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)
