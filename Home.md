@@ -1,5 +1,23 @@
 # SandAdmin 文档
 
-SandAdmin 的安装、架构和插件文档将在此 Wiki 维护。
+此 Wiki 是 SandAdmin 宿主的公共文档入口。它说明宿主的安装、运行、架构、插件契约和开源来源；每个可独立发布的插件仍须在自己的目录中维护完整 README。
 
-[返回源码仓库](https://github.com/supdger/sandadmin)
+## 使用 SandAdmin
+
+- [本地运行与首次安装](https://github.com/supdger/sandadmin/wiki/getting-started)
+- [架构与插件边界](https://github.com/supdger/sandadmin/wiki/architecture)
+- [SaiPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)
+- [仓库与插件治理](https://github.com/supdger/sandadmin/wiki/repository-governance)
+- [宿主发布与消费同步](https://github.com/supdger/sandadmin/wiki/host-consumer-sync)
+- [更名与插件兼容性通知](https://github.com/supdger/sandadmin/wiki/sandadmin-rename-notice)
+
+## 开发和发布
+
+- [插件开发与发布约定](https://github.com/supdger/sandadmin/wiki/plugin-development)
+- [仓库插件分发](https://github.com/supdger/sandadmin/wiki/repository-plugin-distribution)
+- [插件管理端载荷激活契约](https://github.com/supdger/sandadmin/wiki/frontend-plugin-activation)
+- [上游来源、署名与许可证说明](https://github.com/supdger/sandadmin/wiki/upstream-and-licensing)
+
+## 文档责任边界
+
+宿主文档只陈述宿主共有的能力和契约。插件的功能清单、依赖、安装包、权限、配置、升级与卸载步骤，必须随插件发布并由插件 README 负责。发布前应同时核对宿主版本、插件版本和实际 PostgreSQL 验收记录。
