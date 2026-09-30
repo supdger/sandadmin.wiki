@@ -1,7 +1,8 @@
 # SaiPackage PostgreSQL 适配
 
-当前源码在完整 Webman 项目中直接维护 SandPackage PostgreSQL 适配实现，并保留
-必要的上游兼容命名空间；不修改 `vendor/`，也不依赖 `supdger/sandadmin` 自身。
+SandPackage PostgreSQL 适配的权威实现由独立 Composer 包 `supdger/sand-package` 维护，
+在宿主发布到 `plugin/sandpackage/`，并保留必要的上游兼容命名空间。不要直接修改运行副本或 `vendor/`。
+本页描述驱动与历史恢复边界；所选版本以[版本范围](version-scope)及消费方锁文件为准。
 早期实现基线来自 `saithink/saipackage 6.0.2` revision
 `82043f83df45a6186ea872eef3bce388e0ad87e2`。
 

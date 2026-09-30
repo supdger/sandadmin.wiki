@@ -1,24 +1,24 @@
-# SandAdmin 文档
+# SandAdmin 使用文档
 
-此 Wiki 是 SandAdmin 宿主的公共文档入口。它说明宿主的安装、运行、架构、插件契约和开源来源；每个可独立发布的插件仍须在自己的目录中维护完整 README。
+SandAdmin 是基于 Webman 的 PostgreSQL 后台宿主，提供帐号、权限、系统配置、代码生成、任务调度和可选插件管理。它是独立维护的 SaiAdmin 6.x fork；业务插件各自维护源码、版本和安装说明。
 
-## 使用 SandAdmin
+本 Wiki 的当前操作指南以公开主线 `276c89e188c5346df8535eb9b90608f189a3e572` 为依据（2026-09-30 核对），不是把最新 Release `0.1.1` 与主线视为同一工件。PHP 要求至少 8.2；当前指南选择 Node.js 22 系列（至少 22.12.0）和 pnpm 9.15.9，以满足实际锁文件及 Vite 的工具链要求。版本、工具链候选和验收限制集中见[版本与验证范围](version-scope)。
 
-- [版本变更记录](https://github.com/supdger/sandadmin/wiki/changelog)
-- [本地运行与首次安装](https://github.com/supdger/sandadmin/wiki/getting-started)
-- [架构与插件边界](https://github.com/supdger/sandadmin/wiki/architecture)
-- [SaiPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)
-- [仓库与插件治理](https://github.com/supdger/sandadmin/wiki/repository-governance)
-- [宿主发布与消费同步](https://github.com/supdger/sandadmin/wiki/host-consumer-sync)
-- [更名与插件兼容性通知](https://github.com/supdger/sandadmin/wiki/sandadmin-rename-notice)
+## 第一次使用
 
-## 开发和发布
+1. [本地运行与首次安装](getting-started)：准备空 PostgreSQL 数据库，启动后端和前端，完成安装并登录。
+2. [配置参考](configuration)：核对数据库、端口、缓存与前端代理。
+3. [从仓库安装插件](repository-plugin-distribution)：选择独立 Release，完成后端生命周期及管理端验证。
+4. [部署与升级](deployment)：保存配置和持久数据，构建并发布前端，在目标环境验收。
 
-- [插件开发与发布约定](https://github.com/supdger/sandadmin/wiki/plugin-development)
-- [仓库插件分发](https://github.com/supdger/sandadmin/wiki/repository-plugin-distribution)
-- [插件管理端载荷激活契约](https://github.com/supdger/sandadmin/wiki/frontend-plugin-activation)
-- [上游来源、署名与许可证说明](https://github.com/supdger/sandadmin/wiki/upstream-and-licensing)
+遇到问题先看[排障](troubleshooting)。插件自身的配置、业务流程、数据保留和卸载影响以该版本包内 README 为准。
 
-## 文档责任边界
+## 开发与维护
 
-宿主文档只陈述宿主共有的能力和契约。插件的功能清单、依赖、安装包、权限、配置、升级与卸载步骤，必须随插件发布并由插件 README 负责。发布前应同时核对宿主版本、插件版本和实际 PostgreSQL 验收记录。
+- [架构与插件边界](architecture)及[仓库治理](repository-governance)：判断代码归属和公共契约。
+- [插件开发](plugin-development)、[仓库分发](repository-plugin-distribution)、[前端载荷契约](frontend-plugin-activation)：打包、兼容与前端生效边界。
+- [宿主消费与同步](host-consumer-sync)：锁定版本并保护消费方数据。
+- [PostgreSQL 生命周期适配](saipackage-postgresql-adaptation)与[旧失败升级恢复](failed-upgrade-recovery-contract)：维护者处理具体驱动和旧现场。
+- [版本历史](changelog)、[更名兼容](sandadmin-rename-notice)、[来源和许可证](upstream-and-licensing)。
+
+安装器会写入数据库并生成 `.env`；执行前应确认目标为空数据库且有初始化权限。实际验证范围见[版本与验证范围](version-scope)。
