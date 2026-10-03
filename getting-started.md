@@ -100,3 +100,25 @@ composer require supdger/sand-package
 仅需核心时省略第二条。上述未指定版本的命令由 Composer 选择兼容可用版本，不保证得到本 Wiki 核查的 0.1.8/0.1.9；安装后以自己的 `composer.lock` 为准。项目须保留 `support\Plugin::install` 的 `post-package-install`、`post-package-update` 钩子。后端发布到 `plugin/`，前端目录的放置规则由所选包负责。执行前备份已有配置及前端修改，发生冲突时先检查包安装器与清单，不强行覆盖。
 
 来源：[宿主依赖](https://github.com/supdger/sandadmin/blob/276c89e188c5346df8535eb9b90608f189a3e572/server/composer.json)、[前端要求](https://github.com/supdger/sandadmin/blob/276c89e188c5346df8535eb9b90608f189a3e572/sandadmin-artd/package.json)、[Windows 入口](https://github.com/supdger/sandadmin/blob/276c89e188c5346df8535eb9b90608f189a3e572/server/windows.php)、[核心安装器](https://github.com/supdger/sand-core/blob/43b547a5651ec8912ad28792a577c5ea7f05de38/server/plugin/sandadmin/app/controller/InstallController.php)。实际目标环境的安装与登录结果应按[版本范围](version-scope)记录。
+
+
+## 后台系统更新
+
+适用于安装 SandPackage 0.2.1 或更高版本、Core 0.2.0 或更高版本的 Linux/macOS 宿主。超级管理员从「插件管理 → 系统更新」查看宿主核心和插件管理器版本，选择目标版本，先检查，再确认升级。任务会保存进度，刷新或重连后可以续看；失败时先查看任务的恢复入口。Windows 后台执行暂不支持，普通 ZIP 插件继续走原有插件仓库更新入口。
+
+首次接入前由宿主管理员完成部署配置，不由页面猜测服务名称或重载方式：
+
+1. 备份现有配置及前端修改，在宿主 `server/` 目录安装对应基础包。旧宿主若仍声明 Core 或 Package 为 `^0.1` 系列约束，这些约束排除 0.2.0，不能只执行 `composer update`；使用正常 `composer require supdger/sand-core supdger/sand-package --with-all-dependencies` 重新选择可用稳定版本并更新约束，保持 `support\Plugin::install` 钩子启用。用 `composer show` 和自己的锁文件确认 Core 至少 0.2.0、Package 至少 0.2.1。首次接入先完成正常 Composer 安装，随后才有后台系统更新入口。
+2. 参考安装包内 `vendor/supdger/sand-package/tools/system-update.config.example.php`，在 `server/config/sand_system_update.php` 填写实际 PHP、前端源码、专用静态目录、Composer/pnpm 参数数组，以及宿主实际服务重载和运行健康检查命令。Linux/macOS PHP CLI 须支持 `proc_open`、`pcntl` 和 `posix`。健康检查应核对真实 HTTP 服务及预期版本，失败须返回非零状态。
+3. 按现有前端锁文件安装依赖并构建，将当前 `dist` 部署到填写的专用静态目录。目录与前端源码、宿主 `app/config/vendor/plugin/runtime` 分开。先确认部署内容与 `dist` 相同，再运行包内基线工具，使用自己的实际绝对路径：
+
+   ```sh
+   php vendor/supdger/sand-package/tools/prepare-system-update.php --frontend=/srv/sandadmin/sandadmin-artd --static=/srv/sandadmin/server/public/admin
+   ```
+
+   成功显示已核对的文件数量并建立静态清单；不一致会列出变化类型，先修正真实部署，不能伪造清单或强制覆盖。
+4. 在维护窗口内打开后台系统更新。预检核对本地文件、已安装插件兼容范围、磁盘空间及依赖；通过后确认，任务独立运行，完成备份、精确版本安装、前端发布构建、服务重载和健康检查。只在任务最终报告成功后确认更新完成。
+
+仅官方稳定发行附带有效 `system-update.json`，并明确无数据库及宿主骨架变更时可选择。没有契约的旧发行不会列出；涉及数据库或宿主骨架变更的版本应按对应发行说明单独维护，不执行隐式迁移。首次 Composer 安装和现有实例真实升级是不同验收层。
+
+任务中断时保留 `server/runtime/system-update/jobs/<任务ID>` 的记录、备份及固定执行器。自动恢复拒绝外部修改时，按 [Package 使用说明](https://github.com/supdger/sand-package) 核对现场并执行人工确认恢复，恢复包含实际服务重载与健康检查，应在该宿主维护授权内进行。
