@@ -16,6 +16,7 @@
 
 - [架构与边界](architecture)
 - [开发与发布](plugin-development)
+- [文件上传组件](upload-components)
 - [前端载荷契约](frontend-plugin-activation)
 - [仓库治理](repository-governance)
 - [消费与同步](host-consumer-sync)
