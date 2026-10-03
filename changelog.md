@@ -1,4 +1,6 @@
-# 版本历史
+# SandAdmin 版本更新
+
+Core、Package 与 SandAI 的变化见 [插件版本更新](plugin-updates)；本页记录 SandAdmin 宿主。
 
 当前安装指南的固定主线与最新 Release 分开说明，见[版本与验证范围](version-scope)。完整变化以[仓库 CHANGELOG](https://github.com/supdger/sandadmin/blob/main/CHANGELOG.md)及对应 Release 为准，Wiki 不复制维护另一套更新日志。
 
