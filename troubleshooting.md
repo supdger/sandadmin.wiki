@@ -7,7 +7,7 @@
 | `php` / `composer` / `pnpm` 不可用 | 检查 CLI 安装与 PATH，重开终端确认实际版本；使用同一终端的 PHP，不以网页 PHP 版本替代 | 运行首次安装页中的版本命令 |
 | PostgreSQL `could not find driver` | 用 `php --ri pdo_pgsql` 检查当前 CLI 的驱动；安装/启用与当前 PHP 匹配的扩展 | 驱动信息可读，再进行连接验证 |
 | Corepack `Cannot find matching keyid` | 命令可能在调用 pnpm 前被旧 Corepack 签名校验拦截；核对 Node/Corepack 版本，按所选 revision 的工具链准备独立 pnpm，不删除锁文件或改用其他包管理器 | `pnpm --version` 与依赖安装正常；本地候选另见版本范围 |
-| frozen lockfile 不一致 | 先核对 pnpm 主版本：此处 v9 锁格式使用 pnpm 9.15.9，pnpm 8 不兼容；再核对 `package.json` 与 `pnpm-lock.yaml` 来自同一 revision。维护者重新生成锁文件应作为明确依赖变更，部署者不默默更新 | 同一固定源码下安装成功 |
+| frozen lockfile 不一致 | 先核对 `pnpm --version` 与项目 `packageManager`：当前固定 pnpm 11.19.0；不要因锁文件格式号是9就降级到旧pnpm9。再核对 `package.json` 与 `pnpm-lock.yaml` 来自同一 revision。维护者重新生成锁文件应作为明确依赖变更，部署者不默默更新 | 同一固定源码下安装成功 |
 | Composer 完成但缺少 `plugin/sandadmin` | 核对 `composer.lock` 基础包及 `support\Plugin::install` 钩子，检查原始安装错误和已有文件冲突；不要编辑 `vendor/` 充当权威源码 | 运行副本存在，实际命令和路由可加载 |
 | `/core/install` 显示“程序已经安装” | 安装器发现 `.env` 即阻止重新安装；已有实例使用原配置登录。新环境误建配置先由所有者核实库和文件状态，不能对现有站点直接删 `.env` | 进入与实例状态相符的登录或首次安装路径 |
 | 安装页报权限错误 | 检查进程用户对 `server/config/`、项目配置文件的写权限，使用最小权限修正 | 页面可继续；安装成功后核对生成配置 |

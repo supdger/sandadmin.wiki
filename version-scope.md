@@ -4,6 +4,22 @@
 
 ## 当前指南的来源
 
+2026-10-04核对以下公开tag及依赖来源；正常Composer消费、实际发布文件和Windows运行结果分别记录，不以版本存在代替实际安装。
+
+| 对象 | 公开版本 | 范围 |
+| --- | --- | --- |
+| SandAdmin宿主 | `0.2.1` | 固定源码 `830da4b1f6d46a45406339f76b09ffd4923fb191` |
+| Sand Core | `0.2.2` | 精确引用 `5956228296e419814996ae13af4f37bd807ef22d` |
+| SandPackage | `0.2.2` | 保持已有公开版本及精确依赖，不在本次更新它 |
+| 前端packageManager | `pnpm@11.19.0` | 当前安装须使用固定版本；旧pnpm9不能替代 |
+| 推荐Node.js | 22系列 `>=22.12.0` | Windows实测22.23.3与pnpm11.19.0，推荐不等于扩大引擎最低声明 |
+
+来源：[宿主0.2.1](https://github.com/supdger/sandadmin/tree/0.2.1)、[Core0.2.2](https://github.com/supdger/sand-core/tree/0.2.2)。宿主锁文件仅Core从0.2.1升到0.2.2，Package与其他依赖不变。macOS从公开宿主0.2.1重新clone并正常Composer安装102包及标准钩子，工作树保持干净；发布397项Core及9项Package受管前端文件，静态标记、后端控制器、模板和入口JS与正式包一致，严格校验及17项JS/18项PHP回归通过；Windows从公开宿主0.2.1（830da4b）与Core0.2.2（5956228）在新空测试库完成真实安装（HTTP200/code200）；前端未启动时保留完成页，按正常pnpm11.19.0开发启动后重检进入3006登录页，使用页面验证码正常登录并获得token，用户、字典、菜单及首页统计接口均HTTP200/code200。此为Windows开发模式安装与登录验收；生产构建登录表单入口另有候选证据，不扩大为生产部署或全平台通过。
+
+## 历史快照：2026-09-30
+
+以下值仅记录当时指南来源，不用于当前安装要求：
+
 | 对象 | 核查值 | 说明 |
 | --- | --- | --- |
 | 最新公开宿主 Release | `0.1.1`，2026-09-27 发布 | 无 Release 附件；不能据此推定所有主线修改已进入该版本 |
@@ -13,7 +29,7 @@
 | 主线 Webman framework | `v2.2.4` | 不是宿主版本号 |
 | 主线前端声明 | Node.js `>=20.19.0`，pnpm `>=8.8.0` | 未声明 `packageManager`；声明下限不足以证明锁定依赖可用 |
 | 实际锁文件约束 | `lockfileVersion: 9.0`，Vite `7.1.7` | pnpm 8 不兼容 v9 锁文件；Vite 要求 Node `^20.19.0 || >=22.12.0` |
-| 当前指南选定组合 | Node.js 22 系列 `>=22.12.0`，pnpm `9.15.9` | 依据工具链约束选定，未宣称已完成平台运行验收 |
+| 当时指南选定组合 | Node.js 22 系列 `>=22.12.0`，pnpm `9.15.9` | 依据工具链约束选定，未宣称已完成平台运行验收 |
 
 来源：[公开 Release](https://github.com/supdger/sandadmin/releases/tag/0.1.1)、[固定主线](https://github.com/supdger/sandadmin/tree/276c89e188c5346df8535eb9b90608f189a3e572)、[Composer 锁文件](https://github.com/supdger/sandadmin/blob/276c89e188c5346df8535eb9b90608f189a3e572/server/composer.lock)、[前端声明](https://github.com/supdger/sandadmin/blob/276c89e188c5346df8535eb9b90608f189a3e572/sandadmin-artd/package.json)。
 
