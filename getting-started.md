@@ -104,16 +104,22 @@ composer require supdger/sand-package
 
 ## 后台系统更新
 
-适用于安装 SandPackage 0.2.1 或更高版本、Core 0.2.0 或更高版本的 Linux/macOS 宿主。超级管理员从「插件管理 → 系统更新」查看宿主核心和插件管理器版本，选择目标版本，先检查，再确认升级。任务会保存进度，刷新或重连后可以续看；失败时先查看任务的恢复入口。Windows 后台执行暂不支持，普通 ZIP 插件继续走原有插件仓库更新入口。
+适用于安装 SandPackage 0.2.1 或更高版本、Core 0.2.0 或更高版本的 Linux/macOS 宿主。超级管理员从「插件管理 → 系统更新」查看宿主核心和插件管理器版本，选择目标版本，先检查，再确认升级。任务会保存进度，刷新或重连后可以续看；失败时先查看任务的恢复入口。Windows 后台执行需先通过正常 Composer 安装接入 [SandPackage 0.2.2](https://github.com/supdger/sand-package/releases/tag/0.2.2)，在宿主 `server/` 使用 `composer require supdger/sand-package:^0.2.2 --with-all-dependencies` 并保留安装钩子，核对锁文件及实际安装版本。旧公开版本不能直接获得此能力；普通 ZIP 插件继续走原有插件仓库更新入口。
 
 首次接入前由宿主管理员完成部署配置，不由页面猜测服务名称或重载方式：
 
 1. 备份现有配置及前端修改，在宿主 `server/` 目录安装对应基础包。旧宿主若仍声明 Core 或 Package 为 `^0.1` 系列约束，这些约束排除 0.2.0，不能只执行 `composer update`；使用正常 `composer require supdger/sand-core supdger/sand-package --with-all-dependencies` 重新选择可用稳定版本并更新约束，保持 `support\Plugin::install` 钩子启用。用 `composer show` 和自己的锁文件确认 Core 至少 0.2.0、Package 至少 0.2.1。首次接入先完成正常 Composer 安装，随后才有后台系统更新入口。
-2. 参考安装包内 `vendor/supdger/sand-package/tools/system-update.config.example.php`，在 `server/config/sand_system_update.php` 填写实际 PHP、前端源码、专用静态目录、Composer/pnpm 参数数组，以及宿主实际服务重载和运行健康检查命令。Linux/macOS PHP CLI 须支持 `proc_open`、`pcntl` 和 `posix`。健康检查应核对真实 HTTP 服务及预期版本，失败须返回非零状态。
+2. 参考安装包内 `vendor/supdger/sand-package/tools/system-update.config.example.php`，在 `server/config/sand_system_update.php` 填写实际 PHP、前端源码、专用静态目录、Composer/pnpm 参数数组，以及宿主实际服务重载和运行健康检查命令。Linux/macOS PHP CLI 须支持 `proc_open`、`pcntl` 和 `posix`。Windows 需 PHP CLI ≥8.2 与 `proc_open`，无需 `pcntl/posix`，执行器固定通过 `SystemRoot/System32/WindowsPowerShell/v1.0/powershell.exe` 定位 Windows PowerShell 5.1。健康检查应核对真实 HTTP 服务及预期版本，失败须返回非零状态。
 3. 按现有前端锁文件安装依赖并构建，将当前 `dist` 部署到填写的专用静态目录。目录与前端源码、宿主 `app/config/vendor/plugin/runtime` 分开。先确认部署内容与 `dist` 相同，再运行包内基线工具，使用自己的实际绝对路径：
 
    ```sh
    php vendor/supdger/sand-package/tools/prepare-system-update.php --frontend=/srv/sandadmin/sandadmin-artd --static=/srv/sandadmin/server/public/admin
+   ```
+
+   Windows 在宿主 `server/` 的 PowerShell 中执行，替换为自己的实际路径：
+
+   ```powershell
+   & 'C:/tools/php/php.exe' vendor/supdger/sand-package/tools/prepare-system-update.php --frontend='D:/sandadmin/sandadmin-artd' --static='D:/sandadmin/server/public/admin'
    ```
 
    成功显示已核对的文件数量并建立静态清单；不一致会列出变化类型，先修正真实部署，不能伪造清单或强制覆盖。
@@ -122,3 +128,21 @@ composer require supdger/sand-package
 仅官方稳定发行附带有效 `system-update.json`，并明确无数据库及宿主骨架变更时可选择。没有契约的旧发行不会列出；涉及数据库或宿主骨架变更的版本应按对应发行说明单独维护，不执行隐式迁移。首次 Composer 安装和现有实例真实升级是不同验收层。
 
 任务中断时保留 `server/runtime/system-update/jobs/<任务ID>` 的记录、备份及固定执行器。自动恢复拒绝外部修改时，按 [Package 使用说明](https://github.com/supdger/sand-package) 核对现场并执行人工确认恢复，恢复包含实际服务重载与健康检查，应在该宿主维护授权内进行。
+
+### Windows 固定命令与运行条件
+
+Windows 后台更新使用本地盘符目录；UNC、设备路径、盘符相对路径、路径别名及 reparse point（包括 junction）会拒绝。复制包内配置示例后，用宿主现有绝对路径逐项替换，例如：
+
+```php
+'php' => 'C:/tools/php/php.exe',
+'composer' => ['C:/tools/php/php.exe', 'C:/tools/composer/composer.phar'],
+'pnpm' => ['C:/Program Files/nodejs/node.exe', 'C:/tools/pnpm/bin/pnpm.cjs'],
+'reload' => ['C:/tools/php/php.exe', 'D:/sandadmin/ops/reload.php'],
+'health' => ['C:/tools/php/php.exe', 'D:/sandadmin/ops/health.php'],
+```
+
+命令是固定 argv，首项必须为原生 `.exe`。不能直接填 `composer.bat`、`pnpm.cmd`、shell 字符串、`&&` 或管道；找到宿主实际 Composer PHAR 和 pnpm JavaScript 入口，不把示例安装位置当成自动发现结果。现有维护脚本若为 PowerShell，可配置 `[getenv('SystemRoot') . '/System32/WindowsPowerShell/v1.0/powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-File', 'D:/sandadmin/ops/reload.ps1']`，健康脚本用相同形式。执行器不创建服务脚本；重载须操作真实服务，健康检查须验证真实 HTTP 与预期版本，失败返回非零状态。
+
+实现最低条件为 Windows 8 / Server 2012 及以上与 Windows PowerShell 5.1，本次原生验收环境为 Windows 10、PHP 8.2.12、Windows PowerShell 5.1；最低条件不等于全部 Windows 版本或服务部署方式均已实测。服务账户须允许独立后台进程脱离宿主进程作业；禁止脱离时会明确报告启动失败。
+
+任务独立运行并保存阶段记录；Windows 更新命令由进程作业管理，超时或执行器退出会结束所属子进程树。查询进度暂时占用记录时，保存有限重试；持续占用仍保留原记录并报告失败。失败后保留任务及备份，先使用任务恢复入口。原生定向验收覆盖独立执行、进程终止与恢复等行为，不代表已有生产服务已升级或完成登录业务验收。

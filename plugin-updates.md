@@ -14,11 +14,15 @@
 
 ## 后台系统更新
 
-[Package 0.2.0](https://github.com/supdger/sand-package/releases/tag/0.2.0) 增加后台「插件管理 → 系统更新」，可检查宿主核心及插件管理器版本，执行受控升级，保存进度并提供失败恢复。[Package 0.2.1](https://github.com/supdger/sand-package/releases/tag/0.2.1) 修复已安装版本仍出现在目标选择中的问题。推荐安装 Package 0.2.1 或更高版本，配合 Core 0.2.0 或更高版本。
+[Package 0.2.0](https://github.com/supdger/sand-package/releases/tag/0.2.0) 增加后台「插件管理 → 系统更新」，可检查宿主核心及插件管理器版本，执行受控升级，保存进度并提供失败恢复。[Package 0.2.1](https://github.com/supdger/sand-package/releases/tag/0.2.1) 修复已安装版本仍出现在目标选择中的问题。Windows 后台更新需先接入 [Package 0.2.2 公开版本](https://github.com/supdger/sand-package/releases/tag/0.2.2)（Windows 最低约束 `^0.2.2`），配合 Core 0.2.0 或更高版本。
 
-升级前由宿主管理员按 [后台系统更新](getting-started#后台系统更新) 完成实际 PHP、静态部署、服务重载和健康检查配置。当前支持 Linux/macOS；官方稳定发行必须附有效 `system-update.json`，明确不改变数据库及宿主骨架，并高于已安装版本。旧宿主 Core 或 Package 的 `^0.1` 系列约束排除 0.2.0；首次接入应通过正常 Composer 安装更新约束，核对锁文件及实际运行版本，再使用后台入口。安装器只清理摘要匹配的官方旧测试文件，修改过的文件会拒绝覆盖。
+升级前由宿主管理员按 [后台系统更新](getting-started#后台系统更新) 完成实际 PHP、静态部署、服务重载和健康检查配置。Linux/macOS 沿用现有执行器；Windows 新增独立后台执行及恢复；官方稳定发行必须附有效 `system-update.json`，明确不改变数据库及宿主骨架，并高于已安装版本。旧宿主 Core 或 Package 的 `^0.1` 系列约束排除 0.2.0；首次接入应通过正常 Composer 安装更新约束，核对锁文件及实际运行版本，再使用后台入口。安装器只清理摘要匹配的官方旧测试文件，修改过的文件会拒绝覆盖。
 
 公开包已提供发行契约及正常 Composer 下载源。在隔离 macOS 宿主完成默认 Composer 安装（102 个依赖、安装脚本启用），实际 Core 0.2.0 / Package 0.2.1 后端与前端清单、官方发行文件摘要及自动加载路径均通过。另从公开 0.1.9 使用正式独立工具升级到双 0.2.0；再由真正已安装的 0.2.0 后台协调器预检并升级到 0.2.1，健康失败时成功恢复，重新执行升级成功。前端构建和类型检查、独立 HTTP 服务重载及静态页面健康检查通过；最终状态无重复升级目标。此证据来自临时宿主，未部署到既有运行宿主，未执行数据库迁移或登录业务验收。
+
+Package 0.2.2 补齐 Windows 独立后台更新、进程树超时与异常退出收尾、PID 身份检查，以及高频查询进度时记录保存的有限重试，修复读句柄短暂占用导致任务误失败。Windows 使用系统 PowerShell 5.1、PHP CLI ≥8.2 的 `proc_open`，不需要 `pcntl/posix`；本地盘符路径及原生 `.exe` 入口的配置见[首次配置](getting-started#Windows-固定命令与运行条件)。Windows 8 / Server 2012 是实现最低条件，本次原生验收为 Windows 10 / PHP 8.2.12 / PowerShell 5.1。服务账户须允许独立后台进程脱离宿主作业；并非全部服务部署方式均已验收。
+
+本次发行源码在原生 Windows 的 59 项定向检查及 macOS 的 43 项回归通过，并完成独立审查。0.2.2 已正式发布，Packagist 已索引相同源码 revision `4d4d2607602b5b63b3aa06bfe7a0aa4d58af3847`；公开包安装到实际验收宿主后的消费结果仍需单独核对。以上不是已有生产宿主的部署、服务重载或登录业务验收。
 
 ## 历史版本：Package 0.1.9 与 0.1.10-rc.1
 
