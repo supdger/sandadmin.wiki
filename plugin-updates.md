@@ -1,12 +1,16 @@
 # Core、Package 与 SandAI 版本更新
 
-面向准备安装或升级的管理员：先找到要使用的组件，阅读最近公开版本的变化与升级影响，再打开完整历史核对目标版本。以下日期按 Asia/Shanghai 时区记录；公开版本于 **2026-10-03** 核对；源码记录和公开发行均不等于目标宿主已升级或通过业务验收。
+面向准备安装或升级的管理员：先找到要使用的组件，阅读最近公开版本的变化与升级影响，再打开完整历史核对目标版本。以下日期按 Asia/Shanghai 时区记录；公开版本于 **2026-10-04** 核对；源码记录和公开发行均不等于目标宿主已升级或通过业务验收。
 
-## Sand Core：0.2.0 稳定版
+## Sand Core：0.2.1
 
-[0.2.0 公开版本](https://github.com/supdger/sand-core/releases/tag/0.2.0) 配套后台系统更新，修正运行版本信息，并提供不改变数据库及宿主骨架的官方文件契约。Composer 安装版本、运行版本及升级文件清单应一致。完整历史：[Core 更新日志](https://github.com/supdger/sand-core/blob/main/CHANGELOG.md) · [全部公开版本](https://github.com/supdger/sand-core/releases)。
+[0.2.1 公开版本](https://github.com/supdger/sand-core/releases/tag/0.2.1) 修复插件安装触发 Webman 重启后，管理端初始化遇到短暂连接中断而停留在 500 页的问题。初始化请求会在共享 15 秒窗口内恢复，每个请求最多 6 次；仅对连接中断或明确为空的 500/502/503 响应重试。持续故障仍进入 500，登录失效、权限拒绝和业务错误保持原有处理。
 
-此前 [0.1.9](https://github.com/supdger/sand-core/releases/tag/0.1.9) 修复菜单初始化失败后首页或重新登录进入 404 的问题。初始化错误保留为 500，权限拒绝和空授权菜单保留为 403；登录重新初始化路由，忽略旧会话结果，避免快速重新登录后新路由被移除。升级后仍应验证目标宿主登录、首页及菜单加载。
+升级影响：不执行数据库迁移，也不修改插件生命周期 SQL。已有宿主需要将 Core 约束提高到 `^0.2.1`，通过正常 Composer 安装/更新钩子发布前后端，并重新构建、发布管理端；只更换后端 vendor 文件不会让浏览器获得修复。SandPackage 保持 0.2.1。先备份私有配置与自行修改的管理端文件；前端发布器会拒绝覆盖未登记或已修改的受管文件。
+
+已从 [公开 SandAdmin 固定 revision](https://github.com/supdger/sandadmin/commit/d8c21930e8437364189d2dfd7d5b754aba2f26b3) 在 Windows 执行正常 `composer install`，Core 0.2.1 / Package 0.2.1 版本、源码引用、前端发布清单和四个修复文件摘要一致；前端构建及类型检查通过。原生 Chrome 正常登录后，通过真实仓库按钮安装公开 SandIAM 0.8.4，初始化遇到空 500 后自动恢复至已安装页，没有停留在 500 或弹出重复错误。持续故障、权限、业务拒绝和登录失效边界已在同一修复候选独立验收。此记录验证安装后重载恢复，不代表已有部署自动升级，也不代表 SandIAM 全业务验收通过：本次总览应用列表另返回业务 404，根因与归属尚未确定。完整历史：[Core 更新日志](https://github.com/supdger/sand-core/blob/main/CHANGELOG.md) · [全部公开版本](https://github.com/supdger/sand-core/releases)。
+
+此前 [0.2.0](https://github.com/supdger/sand-core/releases/tag/0.2.0) 配套后台系统更新，修正运行版本信息，并提供不改变数据库及宿主骨架的官方文件契约。[0.1.9](https://github.com/supdger/sand-core/releases/tag/0.1.9) 修复菜单初始化失败后首页或重新登录进入 404 的问题。
 
 ## 后台系统更新
 
