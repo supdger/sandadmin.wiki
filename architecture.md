@@ -2,15 +2,15 @@
 
 ## 运行单元
 
-| 目录 | 责任 |
-| --- | --- |
-| `server/` | 完整 Webman 宿主、宿主配置、锁文件、测试和维护脚本。 |
-| `supdger/sand-core` | 核心后端与完整管理前端的独立 Composer 权威仓库。 |
-| `supdger/sand-package` | 插件安装器后端与专属前端的独立 Composer 权威仓库。 |
-| `server/plugin/sandadmin/`、`server/plugin/sandpackage/` | Composer 安装后发布的 Webman 运行副本。 |
-| `sandadmin-artd/` | 与宿主 revision 锁定、可直接开发运行的 Vue 前端源码组合。 |
-| SandAdmin Wiki | 宿主公共文档、架构契约和兼容性说明。 |
-| 消费宿主 `server/storage/sandpackage/` | 本机持久安装登记、候选、备份、归档及恢复数据；不随源码分发或缓存清理。 |
+| 单元 | 类型 | 责任 |
+| --- | --- | --- |
+| `server/` | 本仓目录 | 完整 Webman 宿主、宿主配置、锁文件、测试和维护脚本。 |
+| `supdger/sand-core` | Composer 包 | 核心后端与完整管理前端的独立权威仓库。 |
+| `supdger/sand-package` | Composer 包 | 插件安装器后端与专属前端的独立权威仓库。 |
+| `server/plugin/sandadmin/`、`server/plugin/sandpackage/` | 本仓目录 | Composer 安装后发布的 Webman 运行副本。 |
+| `sandadmin-artd/` | 本仓目录 | 与宿主 revision 锁定、可直接开发运行的 Vue 前端源码组合。 |
+| SandAdmin Wiki | 文档仓库 | 宿主公共文档、架构契约和兼容性说明。 |
+| 消费宿主 `server/storage/sandpackage/` | 运行时数据目录 | 本机持久安装登记、候选、备份、归档及恢复数据；不随源码分发或缓存清理。 |
 
 `start.php`、`webman`、`app/`、`support/`、宿主 `config/` 和 Composer 锁文件均由本仓维护。基础 Composer 包使用统一顶层布局 `server/`、`sandadmin-artd/`；包内前端只保存源码，不执行依赖安装或构建。演示与验收宿主属于消费工作区，只接收锁定 revision，不反向承载源码。
 

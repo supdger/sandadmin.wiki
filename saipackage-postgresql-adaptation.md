@@ -1,4 +1,6 @@
-# SaiPackage PostgreSQL 适配
+# SandPackage PostgreSQL 适配
+
+> 页面文件名沿用历史 `saipackage-postgresql-adaptation`，仅为保持既有链接有效；组件正式名称是 **SandPackage**。
 
 SandPackage PostgreSQL 适配的权威实现由独立 Composer 包 `supdger/sand-package` 维护，
 在宿主发布到 `plugin/sandpackage/`，并保留必要的上游兼容命名空间。不要直接修改运行副本或 `vendor/`。
@@ -27,7 +29,7 @@ SandPackage PostgreSQL 适配的权威实现由独立 Composer 包 `supdger/sand
 | --- | --- |
 | SQL 执行 | PostgreSQL 连接、函数体分号识别及事务错误传播 |
 | 生命周期选择 | 上游 WAIT_INSTALL 升级会依次执行两个 SQL，改为安装／升级二选一 |
-| 命名与路径 | SandAdmin 命名空间、runtime/sandpackage、sandadmin-artd |
+| 命名与路径 | SandAdmin 命名空间、持久存储根 `server/storage/sandpackage/`（旧实例的 `runtime/sandpackage/` 继续兼容）、`sandadmin-artd` |
 | 上传 | 先校验完整候选再替换旧包；旧登记目录保留普通备份；拒绝越界、重复 ZIP 路径及符号链接 |
 | 宿主文件保护 | 保留目录名拒绝、目标路径和目录树符号链接检查；复制或删除失败不得报告成功 |
 | 状态 | 操作中断或失败阻断重试；旧日志不自动清理；上传升级及执行升级时核对静态运行版本 |
@@ -70,5 +72,5 @@ SandPackage PostgreSQL 适配的权威实现由独立 Composer 包 `supdger/sand
 4. 未执行 SQL 时可回退代码。已执行 SQL 时，仅回退代码不足以恢复数据库；
    使用验证过的备份恢复程序，不直接重跑安装或升级脚本。
 
-真实数据库操作、建库、宿主同步、服务启停、删除及发布仍须对应任务授权。
-离线检查及独立宿主结果按对应宿主请求和回归证据记录，不在公开源码根保留过程台账。
+真实数据库操作、建库、宿主同步、服务启停、删除和发布都是独立动作，执行前须取得该宿主的运维授权；
+离线检查通过不构成这些授权。

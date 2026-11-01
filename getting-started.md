@@ -1,6 +1,6 @@
 # 本地运行与首次安装
 
-目标是运行一个没有业务插件的 SandAdmin 宿主，完成 PostgreSQL 初始化并登录后台。适用公开 SandAdmin `0.2.1`（Sand Core `0.2.2`、SandPackage `0.2.2`）；已有实例升级见[部署与升级](deployment)，不重新执行安装。
+目标是运行一个没有业务插件的 SandAdmin 宿主，完成 PostgreSQL 初始化并登录后台。适用当前公开的 SandAdmin 发行及其锁定的 Sand Core、SandPackage 版本，具体版本号见[版本与验证范围](version-scope)；已有实例升级见[部署与升级](deployment)，不重新执行安装。
 
 ## 准备环境
 
@@ -20,14 +20,14 @@ pnpm --version
 
 任一命令失败先修复对应 CLI 环境；不要以修改依赖锁文件替代环境准备。安装好 Node.js 22 系列后，可执行 `npm install --global pnpm@11.19.0` 准备本指南使用的 pnpm，再运行 `pnpm --version` 确认版本。全局安装权限按自己的 Node.js 安装方式处理。
 
-## 1. 获取固定源码并安装后端依赖
+## 获取固定源码并安装后端依赖
 
-以下 Git 命令适用于 macOS/Linux 终端及 Windows PowerShell，在准备存放项目的目录执行：
+以下 Git 命令适用于 macOS/Linux 终端及 Windows PowerShell，在准备存放项目的目录执行。把 `<当前发布版本>` 换成[版本与验证范围](version-scope)中列出的 SandAdmin 宿主最新发行版本号，不要用 `main`：
 
 ```sh
 git clone https://github.com/supdger/sandadmin.git
 cd sandadmin
-git checkout 0.2.1
+git checkout <当前发布版本>
 cd server
 composer install
 composer check-platform-reqs
@@ -37,7 +37,7 @@ Composer 应成功结束并安装锁文件中的基础包。检查 `vendor/autol
 
 全新实例此时**不要复制 `server/.env.example` 为 `.env`**：安装器发现 `.env` 会按已安装实例显示后台入口恢复，不能初始化空库。已有实例保留原 `.env`，不要删除它来绕过安装保护。
 
-## 2. 启动后端
+## 启动后端
 
 在 `server/` 保持终端运行。
 
@@ -55,7 +55,7 @@ php windows.php
 
 Windows 入口为仓库提供的多进程启动脚本，与 Unix 的后台进程管理方式不同；Windows 启动的实际验证范围见[版本范围](version-scope)。正常情况下终端显示进程启动信息，浏览器访问 `http://127.0.0.1:8787/core/install` 应显示安装页。若端口或权限报错，见[排障](troubleshooting)。
 
-## 3. 启动管理前端
+## 启动管理前端
 
 另开终端，进入项目根目录下的 `sandadmin-artd/`。macOS/Linux：
 
@@ -75,23 +75,27 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-默认端口为 `3006`。保持前端终端运行；端口被占用时启动会明确失败，不再自动换到其他端口。先查看占用进程；若属于其他应用，保留它并在前端 `.env.development.local` 中设置一个已确认空闲的 `VITE_PORT`，重启前端后重新打开安装页，让页面读取同一配置。若确实是自己不再需要的旧前端进程，在确认进程身份后停止该准确PID。开发代理把 `/api` 转发至 `http://127.0.0.1:8787` 并移除 API 前缀。若后端端口不同，修改 `.env.development` 中的 `VITE_API_PROXY_URL`。配置详情见[配置参考](configuration)。
+默认端口为 `3006`，保持前端终端运行。端口被占用时启动会明确失败，不再自动换到其他端口。
 
-若 Windows 报端口占用，可在 PowerShell 核对进程后决定是否停止（修改端口时，把下方3006换为实际配置值）：
+处理端口占用：先查看占用进程。若属于其他应用，保留它并在前端 `.env.development.local` 中设置一个已确认空闲的 `VITE_PORT`，重启前端后重新打开安装页，让页面读取同一配置。若确实是自己不再需要的旧前端进程，在确认进程身份后停止该准确 PID。
+
+开发代理把 `/api` 转发至 `http://127.0.0.1:8787` 并移除 API 前缀。若后端端口不同，修改 `.env.development` 中的 `VITE_API_PROXY_URL`。配置详情见[配置参考](configuration)。
+
+若 Windows 报端口占用，可在 PowerShell 核对进程后决定是否停止（修改端口时，把下方 3006 换为实际配置值）：
 
 ```powershell
 $listener = Get-NetTCPConnection -LocalPort 3006 -State Listen
 Get-Process -Id ($listener.OwningProcess | Sort-Object -Unique)
-# 仅确认这些PID是自己不再需要的前端进程后执行；提示时再次确认
+# 仅确认这些 PID 是自己不再需要的前端进程后执行；提示时再次确认
 Stop-Process -Id ($listener.OwningProcess | Sort-Object -Unique) -Confirm
 ```
 
-不要批量停止 Node/PHP 或杀死所有占用端口的程序。锁文件检查失败时先核对 Node/pnpm 版本和下载revision，保留原错误输出；不要删锁文件、复制其他项目的node_modules或在部署时默默更新依赖。
+不要批量停止 Node/PHP 或杀死所有占用端口的程序。锁文件检查失败时先核对 Node/pnpm 版本和下载的 revision，保留原错误输出；不要删锁文件、复制其他项目的 node_modules，或在部署时默默更新依赖。
 
 ## 完成安装并进入后台
 
 1. 打开后端 `/core/install`，填入此前准备的 PostgreSQL 连接信息。
-2. 明确确认初始化空数据库后提交。该动作执行SQL并生成数据库配置及 `.env`，按实际进程模式完成后端重载。
+2. 明确确认初始化空数据库后提交。该动作执行 SQL 并生成数据库配置及 `.env`，按实际进程模式完成后端重载。
 3. 完成页保留“安装成功”及当次初始凭据，并检查管理端专属静态资源。前端尚未运行时，仍停留在完成页；按页面步骤启动前端后点“重新检查”，再点“进入管理后台”。
 4. 在真实登录页使用新库的 `admin` / `123456` 登录，立即修改密码，确认系统菜单与用户信息正常加载。静态资源响应不表示登录、认证或业务验收成功。
 
@@ -106,9 +110,13 @@ $env:SANDADMIN_FRONTEND_URL = 'https://admin.example.com/'
 php windows.php
 ```
 
-macOS/Linux 在后端 `server/` 终端中可使用 `SANDADMIN_FRONTEND_URL='https://admin.example.com/' php start.php start`。同源路径相对于安装页的协议、域名和端口。地址仅支持HTTP(S)或以单个 `/` 开头的同源路径，不在URL中放账号、密码、访问密钥或含凭据查询参数。页面把入口指向登录路由，不替代前端静态站点与API反向代理配置；生产运行无需开启开发Vite服务器，详见[部署](deployment)。
+macOS/Linux 在后端 `server/` 终端中可使用 `SANDADMIN_FRONTEND_URL='https://admin.example.com/' php start.php start`。
 
-检查读取前端的专属静态图像，不执行前端应用或登录API。旧构建缺失图像、HTTPS混合内容、CSP的 `img-src` 或浏览器网络策略都可能导致“无法确认”，不能据此断言服务未启动。先核对实际URL及匹配构建，保持安全策略；确需自行核验时使用明确标记为尚未确认的手工入口。
+地址规则：同源路径相对于安装页的协议、域名和端口；仅支持 HTTP(S) 或以单个 `/` 开头的同源路径，不要在 URL 中放账号、密码、访问密钥或含凭据的查询参数。
+
+页面只把入口指向登录路由，不替代前端静态站点与 API 反向代理配置；生产运行无需开启开发用的 Vite 服务器，详见[部署](deployment)。
+
+检查只读取前端的专属静态图像，不执行前端应用或登录 API。旧构建缺失图像、HTTPS 混合内容、CSP 的 `img-src` 或浏览器网络策略都可能导致“无法确认”，不能据此断言服务未启动。先核对实际 URL 及匹配构建，保持安全策略；确需自行核验时使用明确标记为尚未确认的手工入口。
 
 报错时保存页面信息和 `server/runtime/logs/` 相关日志，避免反复初始化。下一步是[插件安装](repository-plugin-distribution)或[部署](deployment)。
 
@@ -121,14 +129,17 @@ composer require supdger/sand-core
 composer require supdger/sand-package
 ```
 
-仅需核心时省略第二条。上述未指定版本的命令由 Composer 选择兼容可用版本，不保证得到本指南核查的 Core 0.2.2 / Package 0.2.2；安装后以自己的 `composer.lock` 为准。项目须保留 `support\Plugin::install` 的 `post-package-install`、`post-package-update` 钩子。后端发布到 `plugin/`，前端目录的放置规则由所选包负责。执行前备份已有配置及前端修改，发生冲突时先检查包安装器与清单，不强行覆盖。
+仅需核心时省略第二条。上述未指定版本的命令由 Composer 选择兼容可用版本，不保证得到[版本与验证范围](version-scope)核查的版本组合；安装后以自己的 `composer.lock` 为准。项目须保留 `support\Plugin::install` 的 `post-package-install`、`post-package-update` 钩子。后端发布到 `plugin/`，前端目录的放置规则由所选包负责。执行前备份已有配置及前端修改，发生冲突时先检查包安装器与清单，不强行覆盖。
 
-固定公开版本来源：[宿主依赖](https://github.com/supdger/sandadmin/blob/0.2.1/server/composer.json)、[前端要求](https://github.com/supdger/sandadmin/blob/0.2.1/sandadmin-artd/package.json)、[Windows 入口](https://github.com/supdger/sandadmin/blob/0.2.1/server/windows.php)、[核心安装器](https://github.com/supdger/sand-core/blob/0.2.2/server/plugin/sandadmin/app/controller/InstallController.php)。实际目标环境的安装与登录结果应按[版本范围](version-scope)记录。
-
+固定公开版本来源：[宿主依赖](https://github.com/supdger/sandadmin/blob/0.2.3/server/composer.json)、[前端要求](https://github.com/supdger/sandadmin/blob/0.2.3/sandadmin-artd/package.json)、[Windows 入口](https://github.com/supdger/sandadmin/blob/0.2.3/server/windows.php)、[核心安装器](https://github.com/supdger/sand-core/blob/0.2.4/server/plugin/sandadmin/app/controller/InstallController.php)。实际目标环境的安装与登录结果应按[版本与验证范围](version-scope)记录。
 
 ## 后台系统更新
 
-适用于安装 SandPackage 0.2.1 或更高版本、Core 0.2.0 或更高版本的 Linux/macOS 宿主。超级管理员从「插件管理 → 系统更新」查看宿主核心和插件管理器版本，选择目标版本，先检查，再确认升级。任务会保存进度，刷新或重连后可以续看；失败时先查看任务的恢复入口。Windows 后台执行需先通过正常 Composer 安装接入 [SandPackage 0.2.2](https://github.com/supdger/sand-package/releases/tag/0.2.2)，在宿主 `server/` 使用 `composer require supdger/sand-package:^0.2.2 --with-all-dependencies` 并保留安装钩子，核对锁文件及实际安装版本。旧公开版本不能直接获得此能力；普通 ZIP 插件继续走原有插件仓库更新入口。
+平台与最低版本：Linux/macOS 需要 SandPackage `>=0.2.1`、Sand Core `>=0.2.0`；Windows 需要 SandPackage `>=0.2.2`、Sand Core `>=0.2.0`。低于这些版本的宿主不具备该入口，普通 ZIP 插件继续走原有插件仓库更新入口。
+
+超级管理员从「插件管理 → 系统更新」查看宿主核心和插件管理器版本，选择目标版本，先检查，再确认升级。任务会保存进度，刷新或重连后可以续看；失败时先查看任务的恢复入口。
+
+Windows 后台执行需先通过正常 Composer 安装接入满足上述下限的 SandPackage，在宿主 `server/` 使用 `composer require supdger/sand-package --with-all-dependencies` 并保留安装钩子，再核对锁文件及实际安装版本。
 
 首次接入前由宿主管理员完成部署配置，不由页面猜测服务名称或重载方式：
 
@@ -151,7 +162,7 @@ composer require supdger/sand-package
 
 仅官方稳定发行附带有效 `system-update.json`，并明确无数据库及宿主骨架变更时可选择。没有契约的旧发行不会列出；涉及数据库或宿主骨架变更的版本应按对应发行说明单独维护，不执行隐式迁移。首次 Composer 安装和现有实例真实升级是不同验收层。
 
-任务中断时保留 `server/runtime/system-update/jobs/<任务ID>` 的记录、备份及固定执行器。自动恢复拒绝外部修改时，按 [Package 使用说明](https://github.com/supdger/sand-package) 核对现场并执行人工确认恢复，恢复包含实际服务重载与健康检查，应在该宿主维护授权内进行。
+任务中断时保留 `server/runtime/system-update/jobs/<任务 ID>` 的记录、备份及固定执行器。自动恢复拒绝外部修改时，按 [Package 使用说明](https://github.com/supdger/sand-package) 核对现场并执行人工确认恢复，恢复包含实际服务重载与健康检查，应在该宿主维护授权内进行。
 
 ### Windows 固定命令与运行条件
 

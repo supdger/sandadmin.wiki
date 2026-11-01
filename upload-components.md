@@ -4,24 +4,15 @@
 
 ## sa-chunk-upload 切片上传组件
 
-一个支持大文件分片上传的 Vue 3 组件，基于 Element Plus 的 el-upload 封装。
+基于 Element Plus `el-upload` 封装，用于大文件分片上传。组件自动计算整文件 MD5 作为标识并按顺序上传分片，显示当前分片、总分片数和速度，支持取消、拖拽、类型与大小校验，多个文件串行上传。
 
-### 功能特性
-
-- ✅ **分片上传**: 自动将大文件切分成小块上传，支持自定义分片大小
-- ✅ **MD5 标识**: 自动计算文件 MD5，随分片请求发送作为文件标识
-- ✅ **进度跟踪**: 实时显示上传进度、当前分片、上传速度
-- ✅ **失败重试**: 上传失败后可重试，当前重试从首个分片重新开始，不承诺断点续传或刷新续传
-- ✅ **取消上传**: 可随时取消正在进行的上传任务
-- ✅ **拖拽上传**: 支持拖拽文件到指定区域上传
-- ✅ **文件验证**: 支持文件类型和大小验证
-- ✅ **并发控制**: 串行上传多个文件，避免服务器压力过大
+失败重试从首个分片重新开始，不提供断点续传或刷新后续传。
 
 ### Props 参数
 
 | 参数 | 说明 | 类型 | 默认值 |
 |------|------|------|--------|
-| modelValue | v-model 绑定值，文件 URL | `string \| string[]` | `[]` |
+| modelValue | v-model 绑定值，文件 URL | `string \| string[]` | `[]`（源码默认空数组。`multiple` 默认为 `false`，单选场景应显式绑定一个字符串 ref） |
 | multiple | 是否支持多选文件 | `boolean` | `false` |
 | limit | 最大上传文件数量 | `number` | `1` |
 | maxSize | 单个文件最大大小（MB） | `number` | `1024` |
@@ -37,10 +28,10 @@
 
 | 事件名 | 说明 | 回调参数 |
 |--------|------|----------|
-| update:modelValue | 文件 URL 更新 | `(value: string \| string[])` |
-| success | 上传成功 | `(response: any)` |
-| error | 上传失败 | `(error: any)` |
-| progress | 上传进度更新 | `(progress: number)` |
+| update:modelValue | 文件 URL 更新 | `(value: string \| string[])`；`multiple` 为 `false` 时传单个字符串，为 `true` 时传地址数组 |
+| success | 单个文件全部分片上传完成 | `(result: { url: string; hash: string })`，`hash` 为整文件 MD5 |
+| error | 上传失败 | `(error: Error)`，组件读取 `error.message` 展示提示 |
+| progress | 上传进度更新 | `(progress: number)`，0–100 的百分比 |
 
 ### 基本用法
 
@@ -199,17 +190,6 @@ const fileUrls = ref([])
 4. **进度显示**: 显示当前分片、总分片数、上传速度
 5. **完成处理**: 所有分片上传完成后，更新 v-model 值
 
-### 性能优化建议
-
-1. **分片大小**:
-   - 网络较好: 可设置 10-20MB
-   - 网络一般: 建议 5-10MB
-   - 网络较差: 建议 2-5MB
-
-2. **文件大小限制**: 根据实际需求设置合理的 `maxSize`
-
-3. **并发控制**: 组件默认串行上传文件，避免同时上传多个大文件
-
 ### 注意事项
 
 1. 当前前端清单已有 `spark-md5` 和 `@types/spark-md5`；按宿主安装流程安装依赖即可。
@@ -225,134 +205,48 @@ pnpm add spark-md5
 pnpm add -D @types/spark-md5
 ```
 
-
 ## sa-file-upload 普通文件上传
 
 使用 `/core/system/uploadFile`。默认单选、最多一个文件、大小上限 10 MB，不启用拖拽；选中文件后立即上传。多选需要同时设置 `multiple` 和 `limit`。`accept` 是客户端筛选，服务端允许的扩展名仍由宿主配置决定。
 
-以下示例保留单文件、多文件、拖拽、PDF/Word、压缩文件五种使用方式。成功后 `v-model` 获得地址（多文件为地址数组）；上传失败时组件显示错误，确认格式、大小和权限后重新选择上传。
+成功后 `v-model` 获得地址（多文件为地址数组）；上传失败时组件显示错误，确认格式、大小和权限后重新选择上传。
+
+单文件：
 
 ```vue
-<!--
-  sa-file-upload 组件使用示例
-
-  基本用法：
-  <sa-file-upload v-model="fileUrl" />
-
-  多文件上传：
-  <sa-file-upload v-model="fileUrls" :multiple="true" :limit="5" />
-
-  拖拽上传：
-  <sa-file-upload v-model="fileUrl" :drag="true" />
-
-  限制文件类型：
-  <sa-file-upload
-    v-model="fileUrl"
-    accept=".pdf,.doc,.docx"
-    accept-hint="PDF、Word"
-  />
--->
-
 <template>
-  <div class="demo-container">
-    <h2>文件上传组件示例</h2>
-
-    <!-- 示例1: 基本用法 -->
-    <el-card header="基本用法" class="demo-card">
-      <sa-file-upload v-model="singleFile" />
-      <div class="result">当前文件: {{ singleFile }}</div>
-    </el-card>
-
-    <!-- 示例2: 多文件上传 -->
-    <el-card header="多文件上传" class="demo-card">
-      <sa-file-upload
-        v-model="multipleFiles"
-        :multiple="true"
-        :limit="5"
-      />
-      <div class="result">当前文件: {{ multipleFiles }}</div>
-    </el-card>
-
-    <!-- 示例3: 拖拽上传 -->
-    <el-card header="拖拽上传" class="demo-card">
-      <sa-file-upload
-        v-model="dragFile"
-        :drag="true"
-        button-text="点击或拖拽上传"
-      />
-      <div class="result">当前文件: {{ dragFile }}</div>
-    </el-card>
-
-    <!-- 示例4: 限制文件类型 - PDF/Word -->
-    <el-card header="限制文件类型 (PDF、Word)" class="demo-card">
-      <sa-file-upload
-        v-model="docFile"
-        accept=".pdf,.doc,.docx"
-        accept-hint="PDF、Word"
-        :max-size="20"
-      />
-      <div class="result">当前文件: {{ docFile }}</div>
-    </el-card>
-
-    <!-- 示例5: 限制文件类型 - Excel -->
-    <el-card header="限制文件类型 (Excel)" class="demo-card">
-      <sa-file-upload
-        v-model="excelFile"
-        accept=".xls,.xlsx"
-        accept-hint="Excel"
-      />
-      <div class="result">当前文件: {{ excelFile }}</div>
-    </el-card>
-
-    <!-- 示例6: 压缩文件 -->
-    <el-card header="压缩文件上传" class="demo-card">
-      <sa-file-upload
-        v-model="zipFile"
-        accept=".zip,.rar,.7z"
-        accept-hint="ZIP、RAR、7Z"
-        :max-size="50"
-        :drag="true"
-      />
-      <div class="result">当前文件: {{ zipFile }}</div>
-    </el-card>
-  </div>
+  <sa-file-upload v-model="fileUrl" />
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+  import { ref } from 'vue'
 
-const singleFile = ref('')
-const multipleFiles = ref<string[]>([])
-const dragFile = ref('')
-const docFile = ref('')
-const excelFile = ref('')
-const zipFile = ref('')
+  const fileUrl = ref('')
 </script>
-
-<style scoped lang="scss">
-.demo-container {
-  padding: 20px;
-
-  h2 {
-    margin-bottom: 20px;
-  }
-
-  .demo-card {
-    margin-bottom: 20px;
-
-    .result {
-      margin-top: 15px;
-      padding: 10px;
-      background-color: #f5f7fa;
-      border-radius: 4px;
-      font-size: 12px;
-      color: #606266;
-      word-break: break-all;
-    }
-  }
-}
-</style>
-
 ```
+
+多文件并限制类型：
+
+```vue
+<template>
+  <sa-file-upload
+    v-model="docFiles"
+    :multiple="true"
+    :limit="5"
+    :max-size="20"
+    accept=".pdf,.doc,.docx"
+    accept-hint="PDF、Word"
+    :drag="true"
+  />
+</template>
+
+<script lang="ts" setup>
+  import { ref } from 'vue'
+
+  const docFiles = ref<string[]>([])
+</script>
+```
+
+其他组合（拖拽、压缩文件等）只是上述 props 的不同取值，不需要额外示例。
 
 返回[插件开发与发布](plugin-development)。

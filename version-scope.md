@@ -1,20 +1,26 @@
 # 版本与验证范围
 
-2026-09-30 核对公开 GitHub API、Wiki Git 仓库与锁定源码。版本号、源码 commit、Composer 包版本和插件版本是不同身份，不能混用。
+版本号、源码 commit、Composer 包版本和插件版本是不同身份，不能混用。
 
 ## 当前指南的来源
 
-2026-10-04核对以下公开tag及依赖来源；正常Composer消费、实际发布文件和Windows运行结果分别记录，不以版本存在代替实际安装。
+本页是本 Wiki 与仓库 README 的唯一版本来源；其他页面引用本页，不各自维护版本号。以下版本于 **2026-11-01** 按公开 GitHub Release、tag 和已发布的 `server/composer.lock` 核对。正常 Composer 消费、实际发布文件和运行结果分别记录，版本存在不代替实际安装。
 
 | 对象 | 公开版本 | 范围 |
 | --- | --- | --- |
-| SandAdmin宿主 | `0.2.1` | 固定源码 `830da4b1f6d46a45406339f76b09ffd4923fb191` |
-| Sand Core | `0.2.2` | 精确引用 `5956228296e419814996ae13af4f37bd807ef22d` |
-| SandPackage | `0.2.2` | 保持已有公开版本及精确依赖，不在本次更新它 |
-| 前端packageManager | `pnpm@11.19.0` | 当前安装须使用固定版本；旧pnpm9不能替代 |
-| 推荐Node.js | 22系列 `>=22.12.0` | Windows实测22.23.3与pnpm11.19.0，推荐不等于扩大引擎最低声明 |
+| SandAdmin 宿主最新发行 | `0.2.3`（2026-10-05） | 该发行的 `server/composer.lock` 锁定 Sand Core `0.2.4`、SandPackage `0.2.4` |
+| Sand Core 最新发行 | `0.2.5`（2026-11-01） | 管理端白屏兜底；系统更新契约 `host_min 0.2.0`，无 schema/skeleton 变更 |
+| SandPackage 最新发行 | `0.2.15`（2026-11-01） | 系统更新健壮性与安装生命周期加固；`host_min 0.2.0`，无 schema/skeleton 变更 |
+| 宿主主线依赖约束 | Core、SandPackage 均为 `^0.2.4` | 实际锁定版本以所用 revision 的 `server/composer.lock` 为准，不以约束推定 |
+| 前端 packageManager | `pnpm@11.19.0` | 当前安装须使用该固定版本；pnpm 9 不能替代 |
+| 前端 engines 声明 | Node.js `>=20.19.0`、pnpm `>=11.19.0` | 这是声明下限，不是推荐值 |
+| 推荐 Node.js | 22 系列（至少 `22.12.0`） | 推荐值不扩大也不替代上面的 engines 声明 |
 
-来源：[宿主0.2.1](https://github.com/supdger/sandadmin/tree/0.2.1)、[Core0.2.2](https://github.com/supdger/sand-core/tree/0.2.2)。宿主锁文件仅Core从0.2.1升到0.2.2，Package与其他依赖不变。macOS从公开宿主0.2.1重新clone并正常Composer安装102包及标准钩子，工作树保持干净；发布397项Core及9项Package受管前端文件，静态标记、后端控制器、模板和入口JS与正式包一致，严格校验及17项JS/18项PHP回归通过；Windows从公开宿主0.2.1（830da4b）与Core0.2.2（5956228）在新空测试库完成真实安装（HTTP200/code200）；前端未启动时保留完成页，按正常pnpm11.19.0开发启动后重检进入3006登录页，使用页面验证码正常登录并获得token，用户、字典、菜单及首页统计接口均HTTP200/code200。此为Windows开发模式安装与登录验收；生产构建登录表单入口另有候选证据，不扩大为生产部署或全平台通过。
+来源：[宿主 0.2.3](https://github.com/supdger/sandadmin/tree/0.2.3)、[Core 全部发行](https://github.com/supdger/sand-core/releases)、[SandPackage 全部发行](https://github.com/supdger/sand-package/releases)、[宿主 0.2.3 的 composer.lock](https://github.com/supdger/sandadmin/blob/0.2.3/server/composer.lock)。
+
+Core 与 SandPackage 独立发行，版本号不同步；它们可能高于宿主最新发行所锁定的版本。基础包发行不会自动升级已有部署，宿主需要先更新约束与锁文件、重新发布并构建管理端，再按自己的组合验收。
+
+已记录的运行结果限于其对应版本：宿主 `0.2.1` 组合在 macOS 完成正常 Composer 安装与受管前端发布校验，在 Windows 完成新空测试库的真实安装和开发模式登录。这些结果不自动覆盖当前版本组合，也不构成生产部署或全平台结论。
 
 ## 历史快照：2026-09-30
 

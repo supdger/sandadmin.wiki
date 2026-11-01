@@ -1,13 +1,33 @@
-# 插件管理端载荷激活契约
+# 插件管理端载荷激活契约（设计契约，未实现）
 
-当前 `saipackage-pg-v1` 实现沿用上游文件部署和依赖处理；下述自动激活动作仍是待实现契约，
-不能据此报告前端已激活。源码复制后须完成实际构建和页面访问验证。
-实现边界见[上游 PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)。
+本页分两部分：先是**当前可以照做的流程**，然后是尚未实现的自动激活契约。
+当前 `saipackage-pg-v1` 实现沿用上游文件部署和依赖处理，没有自动激活入口；
+本页描述的 `frontend activate` 动作、状态字段和错误码都不是可执行命令或可点击入口。
+实现边界见 [SandPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)。
 
-本契约适用于所有通过 SandPackage 携带
+本页适用于所有通过 SandPackage 携带
 `sandadmin-artd/src/views/plugin/<app>/` 管理端载荷的插件。该目录是宿主前端
 工程的**源码输入**，不是生产静态产物。源码复制完成、插件生命周期完成和
 生产管理端页面生效是三个不同结果。
+
+## 当前可用的开发者流程
+
+1. 按所选插件版本 README 核对 ZIP、摘要和所需签名，在插件管理上传或从仓库下载该版本。
+2. 完成后端安装或升级，确认真实生命周期结果。
+3. 核对宿主前端是否已有该插件源码，并按[部署指南](deployment)安装锁定依赖、构建及发布静态产物。
+4. 重新登录，检查插件菜单和一个实际页面 URL；验证后才能记录管理端生效。
+5. 失败时保留后端、源码和产物各自状态，按所锁版本的恢复流程处理，不手工编辑安装状态或重跑 SQL。
+
+## 当前实现边界
+
+现有 `config/terminal.php` 中的 `web-build` 只是历史配置，不是已发布的安全激活
+入口；`terminal.vue` 暴露的 `web-install` 只处理前端依赖。完成独立执行器、
+恢复 journal、状态 API/UI 和隔离宿主故障注入验收前，生产前端激活能力仍为
+`contract_defined_implementation_pending`。
+
+---
+
+以下为待实现的设计契约，供实现方和审查者参考。
 
 ## 状态模型
 
@@ -84,19 +104,4 @@ SandPackage 应提供独立的 `frontend activate` UI/API/CLI 动作。它不能
 插件升级不能删除仍在服务的旧源码或旧产物恢复证据；卸载也必须通过同一全局锁
 构建并激活“不含该插件”的新产物后，才能宣称管理端载荷已移除。
 
-## 当前可用的开发者流程
-
-1. 按所选插件版本 README 核对 ZIP、摘要和所需签名，在插件管理上传或从仓库下载该版本。
-2. 完成后端安装或升级，确认真实生命周期结果。
-3. 核对宿主前端是否已有该插件源码，并按[部署指南](deployment)安装锁定依赖、构建及发布静态产物。
-4. 重新登录，检查插件菜单和一个实际页面 URL；验证后才能记录管理端生效。
-5. 失败时保留后端、源码和产物各自状态，按所锁版本的恢复流程处理，不手工编辑安装状态或重跑 SQL。
-
-上文 `frontend activate` 是设计契约，不是当前可执行命令或可点击入口；在执行器发布并验收前，不应让使用者寻找它。
-
-## 当前实现边界
-
-现有 `config/terminal.php` 中的 `web-build` 只是历史配置，不是已发布的安全激活
-入口；`terminal.vue` 暴露的 `web-install` 只处理前端依赖。完成独立执行器、
-恢复 journal、状态 API/UI 和隔离宿主故障注入验收前，生产前端激活能力仍为
-`contract_defined_implementation_pending`。
+返回 [Wiki 首页](Home)。

@@ -34,11 +34,10 @@ PostgreSQL 宿主原名 **SaiAdmin-PG**，现更名为 **SandAdmin**。该更名
 - `SandIAM`、`SandAI`、`SandWorkflow` 的插件标识和业务 API 不因宿主更名而改变；
 - 任何使用旧宿主运行的实例，须先完成备份并在隔离 PostgreSQL 环境完成插件安装、登录链与关键业务回归，再安排生产升级。
 
-## 发布顺序
+## 当前发布状态
 
-1. 发布 SandAdmin 首个正式标签，并提供迁移说明；
-2. 发布 SandIAM 与 SandAI 的 SandAdmin 适配版本；
-3. 发布 SandWorkflow 的 SandAdmin 适配版本；
-4. 由每个使用方在目标 PostgreSQL 宿主完成构建、安装和受保护路径验收。
+SandAdmin 已发布正式标签，`0.2` 系列为当前发行线；SandIAM、SandAI、SandWorkflow 的 SandAdmin 适配版本也已公开发布，并登记在宿主 `catalog.json`。各组件的当前版本号见[版本与验证范围](version-scope)，插件版本以 `catalog.json` 为准。
 
-在上述发布完成前，不应将旧 `saiadmin-pg` 引用视为已失效，也不要删除项目内为过渡保留的兼容加载逻辑。
+剩余工作属于使用方：在目标 PostgreSQL 宿主完成构建、安装和受保护路径验收。发布存在不等于某个具体宿主已完成升级。
+
+过渡期的兼容加载逻辑仍保留，旧 `saiadmin-pg` 引用在各插件明确移除之前不视为已失效；是否删除由各插件在自己的版本中决定。

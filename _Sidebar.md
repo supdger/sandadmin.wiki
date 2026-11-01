@@ -3,7 +3,7 @@
 - [首页](Home)
 - [首次安装](getting-started)
 - [配置参考](configuration)
-- [插件安装与管理](repository-plugin-distribution)
+- [从仓库安装插件](repository-plugin-distribution)
 - [部署与升级](deployment)
 - [排障](troubleshooting)
 
@@ -17,13 +17,13 @@
 - [架构与边界](architecture)
 - [开发与发布](plugin-development)
 - [文件上传组件](upload-components)
-- [前端载荷契约](frontend-plugin-activation)
+- [前端载荷契约（设计契约，未实现）](frontend-plugin-activation)
 - [仓库治理](repository-governance)
 - [消费与同步](host-consumer-sync)
 
 **版本更新**
 
-- [Core、Package 与 SandAI 更新](plugin-updates)
+- [Sand Core、SandPackage 与 SandAI 更新](plugin-updates)
 - [SandAdmin 宿主更新](changelog)
 - [SandIAM 更新](https://github.com/supdger/sand-iam/wiki/Changelog)
 - [SandWorkflow 更新](https://github.com/supdger/sand-workflow/wiki/Changelog)

@@ -12,7 +12,7 @@
 | `DB_HOST` / `DB_PORT` | 数据库管理员提供的地址与端口，示例 `localhost` / `5432` |
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` | 已存在的数据库及用户凭据；`root`、`change-me` 仅是示例 |
 | `DB_PREFIX` | 示例为空，不应凭更名自行改写已有表名 |
-| `DB_CHARSET` | PostgreSQL 示例为 `utf8` |
+| `DB_CHARSET` | 示例为 `utf8`，仅为兼容上游配置结构保留；PostgreSQL 的实际编码由数据库自身决定，改这一项不会改变服务端编码 |
 | `CACHE_MODE` | 默认安装生成 `file`，缓存驱动按锁定核心包配置核对 |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` / `REDIS_DB` | Redis 连接参考；示例 `127.0.0.1` / `6379` / 空密码 / `0`，不要直接用于暴露的生产 Redis |
 | `CAPTCHA_MODE` | 安装生成 `cache` |

@@ -1,67 +1,59 @@
-# Failed-upgrade recovery contract v2
+# 失败升级恢复契约 v2
 
 > 兼容范围：本文描述旧恢复记录的 `LegacyInstallLogic` 路径。新 `saipackage-pg-v1`
 > 普通安装不要求该恢复协议；新包不能调用旧恢复入口。参见
-> [上游 PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)。
+> [SandPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)。
 
-SandPackage is a generic host capability. A recoverable candidate supplies its own canonical `recovery/failed-upgrade.v2.json`; the host contains no plugin-specific catalog, version, menu, migration, or path profile.
+SandPackage 是通用宿主能力。可恢复候选自带规范化的 `recovery/failed-upgrade.v2.json`；宿主不保存任何插件专属的目录、版本、菜单、迁移或路径 profile。
 
-The descriptor binds `app`, `from_version`, `to_version`, normalized payload digest, `update.sql` digest and one profile. Algorithm `sandpackage-normalized-package-manifest/v1` hashes canonical JSON shaped as `{algorithm, files: {relative_path: sha256}, schema: "sandpackage.normalized-package-manifest/v1"}`. File sizes are not serialized; original candidate bytes, including `info.ini`, are hashed. The normalized payload excludes only generated root descriptor files and the exact mirror at `plugin/<descriptor app>/recovery/failed-upgrade.v2.json[.sha256]`; foreign-app, nested or lookalike descriptor paths remain part of the payload identity. Unknown algorithm IDs fail closed. Profile `app`, `from_version`, and `to_version` must exactly equal the descriptor tuple, and the target version must be greater than the source version. The profile is canonical JSON with only these assertion types: `relations_exact`, `relation_absent`, `column_exact`, `constraint_exact`, `index_exact`, `menu_rows_exact`, and `ledger_absent` (up to 256 assertions). Table identifiers use the candidate app prefix. Constraint and index identifiers may instead use a bounded conventional kind prefix (`ck_`, `fk_`, `pk_`, `uk_`, `uq_`, `ux_`, `idx_`, or `ix_` as applicable) immediately before that app prefix; arbitrary names remain invalid. Menu codes use `str_replace('-', '_', app) . ':'`; the verifier executes only fixed parameterized PostgreSQL catalog queries. `constraint_exact` binds constraint type, name, validation state and the complete `pg_get_constraintdef(..., true)` definition exactly after outer trimming. It does not erase casts, grouping, whitespace inside literals, or regular-expression syntax. SQL, PHP, shell commands, arbitrary paths, duplicate keys, non-canonical JSON, overlong values and unknown assertion words are rejected.
+## 描述符与 profile
 
-Recovery endpoints return only safe tuple fields. `inspectFailedUpgradeRecovery` is read-only and exposes `{app, from_version, to_version, recovery_mode, runtime_restore_required, runtime_drift, allowed_actions, message}`; `runtime_drift` is a boolean and never exposes runtime paths. Runtime drift or a retained recovery journal makes `restore_runtime_from_backup` the only action. Once runtime files exactly match the identity-bound pre-upgrade manifest, the only action is `prepare_failed_upgrade_replacement`. A historical `database_update` failure may enter this bootstrap only when all four v2 candidate digests are absent; a partial identity is always blocked. The prepared replacement is then bound to the verified backup without trusting the stale active candidate.
+描述符绑定 `app`、`from_version`、`to_version`、规范化载荷摘要、`update.sql` 摘要和一份 profile。算法 `sandpackage-normalized-package-manifest/v1` 对形如 `{algorithm, files: {relative_path: sha256}, schema: "sandpackage.normalized-package-manifest/v1"}` 的规范 JSON 取哈希。文件大小不参与序列化；哈希的是候选原始字节，包含 `info.ini`。规范化载荷只排除生成的根描述符文件，以及位于 `plugin/<描述符 app>/recovery/failed-upgrade.v2.json[.sha256]` 的精确镜像；归属其他 app 的、嵌套的或形似的描述符路径仍属于载荷身份。未知算法标识一律失败关闭。
 
-`verifyFailedUpgradeRecovery` requires `appName` and `replacementId`, then returns `{app, from_version, to_version, replacement_id, profile_hash, verdict, recovery_state, evidence_fingerprint, assertions_total, assertions_passed, failed_assertion_ids, audit_written, allowed_actions, message}`. Formal Gate A explicitly initializes the named `pgsql` Think ORM connection, passes the returned PDO to the verifier, runs a PostgreSQL `READ ONLY`, `REPEATABLE READ` transaction and does not write recovery audit state. A frontend may permit replacement only when the tuple and replacement id match, both hashes are lowercase SHA-256, every assertion passed, `failed_assertion_ids` is empty, `audit_written` is false, `verdict` is `retry_safe`, and `allowed_actions` is exactly `['replace_failed_upgrade_candidate']`.
+profile 的 `app`、`from_version`、`to_version` 必须与描述符元组完全相等，且目标版本必须大于源版本。profile 是规范 JSON，只允许以下断言类型：`relations_exact`、`relation_absent`、`column_exact`、`constraint_exact`、`index_exact`、`menu_rows_exact`、`ledger_absent`，最多 256 条断言。表标识符使用候选 app 前缀。约束与索引标识符可以在该 app 前缀之前加一个有限的惯例种类前缀（按适用情况为 `ck_`、`fk_`、`pk_`、`uk_`、`uq_`、`ux_`、`idx_`、`ix_`）；任意命名仍然非法。菜单 code 使用 `str_replace('-', '_', app) . ':'`。校验器只执行固定的参数化 PostgreSQL 系统目录查询。
 
-`restoreRuntimeFromBackup` accepts only the exact confirmation `RESTORE RUNTIME <app>@<from_version>`. Its durable `result` is identity-bound and its `presentation` always declares `recovery_mode=verification_required` with the sole next action `prepare_failed_upgrade_replacement`. It revalidates backup, registration, deployment and runtime manifests; stages private copies; fsyncs files; journals exact paths; quarantines current runtime targets; atomically renames staged targets; and converges an interrupted transaction on the next invocation. It does not execute SQL, change the candidate, modify the failed registry shape, or reload a service. Success remains `verification_required`; repeating the same confirmed request is idempotent.
+`constraint_exact` 绑定约束类型、名称、校验状态，以及外层去空白后完整的 `pg_get_constraintdef(..., true)` 定义；它不会消除类型转换、分组括号、字面量内部空白或正则语法。SQL、PHP、shell 命令、任意路径、重复键、非规范 JSON、超长值和未知断言词都会被拒绝。
 
-`prepare` only preflights and retains a candidate; it returns `{app, from_version, to_version, replacement_id, profile_hash, message}`. Its record freezes the failed attempt backup id, archive, payload, descriptor, profile and `update.sql` hashes. `replace` and `retry` revalidate runtime readiness, package evidence and catalog state under their own lock. Confirmation text is supplied by the caller and is never issued by the host. All business refusals use SaiAdmin `ApiException` with code 400.
+## 恢复接口
 
-## Component ownership
+恢复接口只返回安全的元组字段。
 
-- `FailedUpgradePackageIdentity` owns descriptor, normalized payload, lifecycle-file, retained archive and digest calculations.
-- `FailedUpgradeRecoveryInspector` owns read-only failed-shape and runtime-drift decisions.
-- `FailedUpgradeRecoveryVerifier` owns the fixed, parameterized read-only PostgreSQL catalog vocabulary.
-- `FailedUpgradeRecoveryCoordinator` owns the `inspect -> restore? -> prepare -> verify -> replace -> retry` ordering and exact confirmations.
-- `FailedUpgradeRecoveryFileTransaction` owns private stage/quarantine roots, `0600` atomic journals, fsync, atomic rename and interruption convergence.
-- `FailedUpgradeRecoveryAudit` owns the fixed audit field whitelist and verified Web/OS actor identities.
-- `InstallLogic` remains a compatibility facade and supplies generic host lifecycle primitives; it does not select a plugin-specific recovery profile.
+`inspectFailedUpgradeRecovery` 是只读的，返回 `{app, from_version, to_version, recovery_mode, runtime_restore_required, runtime_drift, allowed_actions, message}`；`runtime_drift` 是布尔值，从不暴露运行时路径。存在运行时漂移或保留的恢复 journal 时，唯一可用动作是 `restore_runtime_from_backup`。运行时文件与身份绑定的升级前清单完全一致后，唯一动作是 `prepare_failed_upgrade_replacement`。历史 `database_update` 失败只有在四个 v2 候选摘要全部缺失时才能进入该引导路径；部分身份一律阻断。随后准备的替换候选绑定已验证的备份，不信任过期的活动候选。
 
-The same contract is available through authenticated management routes and `php webman sandpackage:recover`; `gate-a` is the explicit CLI alias for the read-only prepared-replacement verification. CLI mutation audit identity comes from the effective OS account; an optional display label never replaces that identity.
+`verifyFailedUpgradeRecovery` 需要 `appName` 和 `replacementId`，返回 `{app, from_version, to_version, replacement_id, profile_hash, verdict, recovery_state, evidence_fingerprint, assertions_total, assertions_passed, failed_assertion_ids, audit_written, allowed_actions, message}`。正式 Gate A 显式初始化名为 `pgsql` 的 Think ORM 连接，把返回的 PDO 交给校验器，在 PostgreSQL 的 `READ ONLY`、`REPEATABLE READ` 事务中执行，且不写入恢复审计状态。只有在元组与 replacement id 一致、两个哈希均为小写 SHA-256、全部断言通过、`failed_assertion_ids` 为空、`audit_written` 为 false、`verdict` 为 `retry_safe`、`allowed_actions` 恰为 `['replace_failed_upgrade_candidate']` 时，前端才可以放开替换操作。
 
-Every install, update, retry, and uninstall script goes through the PostgreSQL lifecycle executor. It tokenizes PostgreSQL single/double/E strings, line comments, nested block comments and dollar quotes; rejects malformed input and `COPY FROM STDIN`. A script with no explicit transaction is wrapped once; a script with explicit transactions preserves its own blocks, must close each block, and cannot mix explicit and implicit blocks. Any failure rolls back the active transaction.
+`restoreRuntimeFromBackup` 只接受完全一致的确认串 `RESTORE RUNTIME <app>@<from_version>`。其持久化 `result` 与身份绑定，`presentation` 始终声明 `recovery_mode=verification_required`，下一个动作只能是 `prepare_failed_upgrade_replacement`。它会重新校验备份、登记、部署和运行时清单，暂存私有副本，对文件 fsync，把精确路径写入 journal，隔离当前运行时目标，原子重命名暂存目标，并在下次调用时收敛被中断的事务。它不执行 SQL、不改候选、不修改失败登记结构、不重载服务。成功后状态仍为 `verification_required`；重复提交同一份已确认请求是幂等的。
 
-## Interrupted pre-upgrade backup recovery
+`prepare` 只做预检并保留候选，返回 `{app, from_version, to_version, replacement_id, profile_hash, message}`。其记录冻结失败尝试的备份 ID、归档、载荷、描述符、profile 和 `update.sql` 哈希。`replace` 与 `retry` 在各自的锁下重新校验运行时就绪状态、包证据和目录状态。确认文本由调用方提供，宿主从不代为生成。所有业务拒绝使用 `plugin\sandadmin\exception\ApiException`，错误码 `400`。
 
-SandPackage 6.1.4 and earlier could leave an otherwise valid installed package
-under `runtime/sandpackage/backups/<backup_id>` with the candidate journal frozen
-at `backed_up` when the stored registration digest was stale. This is distinct
-from a `database_update` failure: the candidate SQL and file deployment have not
-started.
+## 组件职责
 
-The supported repair is intentionally narrow:
+- `FailedUpgradePackageIdentity`：描述符、规范化载荷、生命周期文件、保留归档及各项摘要计算。
+- `FailedUpgradeRecoveryInspector`：只读的失败形态与运行时漂移判定。
+- `FailedUpgradeRecoveryVerifier`：固定、参数化、只读的 PostgreSQL 系统目录词汇表。
+- `FailedUpgradeRecoveryCoordinator`：`inspect -> restore? -> prepare -> verify -> replace -> retry` 的次序与精确确认串。
+- `FailedUpgradeRecoveryFileTransaction`：私有 stage/quarantine 根目录、`0600` 原子 journal、fsync、原子重命名及中断收敛。
+- `FailedUpgradeRecoveryAudit`：固定的审计字段白名单与已验证的 Web/OS 操作者身份。
+- `InstallLogic`：保留为兼容门面，提供通用宿主生命周期原语；它不选择任何插件专属的恢复 profile。
 
-1. `POST /app/sandpackage/install/inspectInterruptedPreUpgradeBackup` with
-   `appName`. This is read-only. It verifies the app/version, the retained
-   per-file package manifest, the stale registration digest, the actual
-   deployment digest and both deployed runtime targets. It returns the exact
-   `confirmation`.
-2. Review the returned app, version, backup ID and both SHA-256 values.
-3. `POST /app/sandpackage/install/restoreInterruptedPreUpgradeBackup` with
-   `appName` and that unchanged `confirmation`.
-4. Confirm the result has `state=restored` and `sql_executed=false`, then refresh
-   the plugin list before starting a new upload.
+同一套契约同时通过已鉴权的管理路由和 `php webman sandpackage:recover` 提供；`gate-a` 是只读的“已准备替换候选”校验的显式 CLI 别名。CLI 写操作的审计身份取自实际 OS 账户，可选的显示标签不能替代该身份。
 
-The confirmation format is
-`RESTORE PRE-UPGRADE <app>@<from_version> <backup_id> <previous_registration_manifest>:<deployment_manifest>`.
-The write action acquires the app operation lock, restores only the retained
-package directory, normalizes its registration digest to the already verified
-deployment digest and durably removes the journal. It does not run lifecycle
-SQL, deploy files, register services or reload a service. A wrong confirmation,
-file drift, path conflict or incomplete journal leaves the backup and journal
-in place for diagnosis. An interruption after the directory rename can be
-retried with the same confirmation.
+每个 install、update、retry 和 uninstall 脚本都经过 PostgreSQL 生命周期执行器。执行器会分词 PostgreSQL 的单引号、双引号、E 字符串、行注释、嵌套块注释和 dollar quote，拒绝格式错误的输入和 `COPY FROM STDIN`。没有显式事务的脚本被整体包裹一次；带显式事务的脚本保留自身事务块，必须逐块关闭，且不能混用显式与隐式块。任何失败都会回滚当前活动事务。
 
-Do not hand-edit the journal or digest, manually rename the backup, or use this
-entry for a database failure. A database-committed continuation requires a
-separate receipt-backed lifecycle contract; this recovery does not infer
-whether SQL committed and never skips or retries SQL.
+## 中断的升级前备份恢复
+
+在 `saipackage-pg-v1` 之前的旧实现中，当存储的登记摘要已过期时，一个本身有效的已安装包可能被留在 `runtime/sandpackage/backups/<backup_id>`（旧存储根；现行持久存储根是 `server/storage/sandpackage/`），候选 journal 冻结在 `backed_up`。这与 `database_update` 失败不同：候选 SQL 和文件部署都还没有开始。
+
+支持的修复路径被刻意限定在很窄的范围：
+
+1. 带 `appName` 调用 `POST /app/sandpackage/install/inspectInterruptedPreUpgradeBackup`。该接口只读，会校验 app 与版本、保留的逐文件包清单、过期的登记摘要、实际部署摘要和两个已部署的运行时目标，并返回精确的 `confirmation`。
+2. 核对返回的 app、版本、备份 ID 和两个 SHA-256 值。
+3. 带 `appName` 和原样未改的 `confirmation` 调用 `POST /app/sandpackage/install/restoreInterruptedPreUpgradeBackup`。
+4. 确认结果为 `state=restored` 且 `sql_executed=false`，再刷新插件列表，然后才开始新的上传。
+
+确认串格式为
+`RESTORE PRE-UPGRADE <app>@<from_version> <backup_id> <previous_registration_manifest>:<deployment_manifest>`。
+
+写操作会获取该 app 的操作锁，只恢复保留的包目录，把它的登记摘要归一到已经验证过的部署摘要，并持久地移除 journal。它不执行生命周期 SQL、不部署文件、不登记服务、不重载服务。确认串错误、文件漂移、路径冲突或 journal 不完整时，备份和 journal 会原地保留以供诊断。目录重命名之后发生的中断，可以用同一份确认串重试。
+
+不要手工编辑 journal 或摘要、手工重命名备份，也不要把这个入口用于数据库失败。数据库已提交后的续作需要另一套带收据的生命周期契约；本恢复不推断 SQL 是否已提交，也从不跳过或重跑 SQL。

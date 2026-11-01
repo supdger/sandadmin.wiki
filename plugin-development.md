@@ -2,8 +2,8 @@
 
 本页适用于通过 SandAdmin 目录发现、从独立仓库发布的插件。无需独立市场平台的清单、打包和下载安装流程见[仓库插件分发](https://github.com/supdger/sandadmin/wiki/repository-plugin-distribution)。具体业务约束由插件自己的 README 补充。
 
-`saipackage-pg-v1` 普通安装沿用 SaiPackage 上游流程，数据库适配及旧记录切换见
-[SaiPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)。
+`saipackage-pg-v1` 普通安装沿用 SandPackage 上游流程，数据库适配及旧记录切换见
+[SandPackage PostgreSQL 适配](https://github.com/supdger/sandadmin/wiki/saipackage-postgresql-adaptation)。
 下述 `sand_platform.required_plugins` 自动安装扩展属于旧安装线；新普通入口会明确拒绝
 依赖该扩展的包。消费者须保留原锁定宿主，完成兼容验证后再切换。
 
