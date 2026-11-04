@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | `php` / `composer` / `pnpm` 不可用 | 检查 CLI 安装与 PATH，重开终端确认实际版本；使用同一终端的 PHP，不以网页 PHP 版本替代 | 运行首次安装页中的版本命令 |
 | PostgreSQL `could not find driver` | 用 `php --ri pdo_pgsql` 检查当前 CLI 的驱动；安装/启用与当前 PHP 匹配的扩展 | 驱动信息可读，再进行连接验证 |
+| macOS 下 worker 异常退出（`exit status 11`/SIGSEGV） | 宿主启动引导已内置 `PGGSSENCMODE=disable` 默认值（libpq GSSAPI 加密协商与 fork 冲突），正常安装无需手动配置；特殊环境可在启动环境中显式设置该变量覆盖。仍复现时保留 Workerman 日志及 PHP/libpq 版本信息 | 重启后 worker 不再出现 `exit status 11` |
 | Corepack `Cannot find matching keyid` | 命令可能在调用 pnpm 前被旧 Corepack 签名校验拦截；核对 Node/Corepack 版本，按所选 revision 的工具链准备独立 pnpm，不删除锁文件或改用其他包管理器 | `pnpm --version` 与依赖安装正常；本地候选另见版本范围 |
 | frozen lockfile 不一致 | 先核对 `pnpm --version` 与项目 `packageManager`：当前固定 pnpm 11.19.0；不要因锁文件格式号是 9 就降级到旧的 pnpm 9。再核对 `package.json` 与 `pnpm-lock.yaml` 来自同一 revision。维护者重新生成锁文件应作为明确依赖变更，部署者不默默更新 | 同一固定源码下安装成功 |
 | Composer 完成但缺少 `plugin/sandadmin` | 核对 `composer.lock` 基础包及 `support\Plugin::install` 钩子，检查原始安装错误和已有文件冲突；不要编辑 `vendor/` 充当权威源码 | 运行副本存在，实际命令和路由可加载 |
